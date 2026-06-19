@@ -20,6 +20,7 @@ class TaskService:
         task = self.repository.get_by_id(db, task_id)
         
         if task:
+            if task:
             logger.info(f"Retrieved task details: title='{task.title}', priority='{task.priority}'")
         
         if not task:
