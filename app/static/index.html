@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Task Workspace</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="app-header nav-panel">
+            <div class="logo">
+                <i class="fa-solid fa-square-check logo-icon"></i>
+                <span class="logo-text">TaskFlow</span>
+            </div>
+            
+            <div class="header-right">
+                <div class="theme-selector">
+                    <button id="theme-btn-light" class="theme-btn" title="Light Mode" onclick="setTheme('light')">
+                        <i class="fa-solid fa-sun"></i>
+                    </button>
+                    <button id="theme-btn-dark" class="theme-btn active" title="Dark Mode" onclick="setTheme('dark')">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Responsive Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Left Column: Tasks Board -->
+            <section class="main-column">
+                <!-- Toolbar: Filters, Sorts and Add Button -->
+                <div class="toolbar-panel panel">
+                    <div class="filters">
+                        <button id="filter-all" class="filter-tab active" onclick="setFilter('all')">All</button>
+                        <button id="filter-active" class="filter-tab" onclick="setFilter('active')">Active</button>
+                        <button id="filter-completed" class="filter-tab" onclick="setFilter('completed')">Completed</button>
+                    </div>
+                    
+                    <div class="toolbar-controls">
+                        <div class="sort-selector">
+                            <label for="task-sort">Sort:</label>
+                            <select id="task-sort" class="select-input" onchange="loadTasks()">
+                                <option value="created_at">Date Created</option>
+                                <option value="due_date">Due Date</option>
+                            </select>
+                        </div>
+                        
+                        <button id="detailed-add-btn" class="btn btn-primary-outline" onclick="openModal()">
+                            <i class="fa-solid fa-angles-down"></i> Detailed Add
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tasks Card List -->
+                <div id="tasks-list" class="tasks-list-container">
+                    <!-- Loaded dynamically via JavaScript -->
+                    <div class="loading-state">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        <p>Loading tasks from database...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Stats & Inline Creator -->
+            <aside class="sidebar-column">
+                <!-- Statistics Card -->
+                <div class="sidebar-panel panel metrics-panel">
+                    <div class="panel-section-title">
+                        <i class="fa-solid fa-chart-simple icon-muted"></i>
+                        <h3>Metrics</h3>
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-row">
+                            <span class="metric-label">Total Tasks</span>
+                            <span id="total-count-val" class="metric-value">-</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Active Tasks</span>
+                            <span id="active-count-val" class="metric-value">-</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Completion Rate</span>
+                            <span id="completion-rate-val" class="metric-value">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-track">
+                            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Inline Create Card -->
+                <div class="sidebar-panel panel quick-add-panel">
+                    <div class="panel-section-title">
+                        <i class="fa-solid fa-plus-minus icon-muted"></i>
+                        <h3>Quick Add Task</h3>
+                    </div>
+                    
+                    <form id="quick-add-form" onsubmit="handleQuickAdd(event)">
+                        <div class="form-group">
+                            <input type="text" id="quick-task-title" required placeholder="What needs to be done?" class="text-input" autocomplete="off">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group half-width">
+                                <label for="quick-task-priority">Priority</label>
+                                <select id="quick-task-priority" class="select-input">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div class="form-group half-width">
+                                <label for="quick-task-due">Due Date</label>
+                                <input type="date" id="quick-task-due" class="date-input">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary full-width-btn">
+                            <i class="fa-solid fa-plus"></i> Add to List
+                        </button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Create Detailed Task Modal -->
+    <div id="create-modal" class="modal-overlay">
+        <div class="modal-content panel">
+            <div class="modal-header">
+                <h2>Add Detailed Task</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <form id="task-form" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label for="task-title">Title *</label>
+                    <input type="text" id="task-title" required placeholder="E.g., Renew domain name" class="text-input" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-desc">Description</label>
+                    <textarea id="task-desc" rows="3" placeholder="E.g., Renew domain for 2 years through Cloudflare dashboard." class="text-input"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half-width">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority" class="select-input">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group half-width">
+                        <label for="task-due">Due Date</label>
+                        <input type="date" id="task-due" class="date-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-category">Category</label>
+                    <input type="text" id="task-category" placeholder="E.g., billing" class="text-input" autocomplete="off">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
