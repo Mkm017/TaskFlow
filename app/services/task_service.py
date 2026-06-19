@@ -47,8 +47,7 @@ class TaskService:
 
     def update_task(self, db: Session, task_id: int, task_in: TaskUpdate) -> Optional[Task]:
         logger.info(f"Updating task with ID: {task_id}")
-        # Note: we use get_by_id directly to avoid triggering Bug 2 during update checks,
-        # or we could design the service to check existency first. Let's use get_by_id directly:
+        
         db_task = self.repository.get_by_id(db, task_id)
         if not db_task:
             return None
@@ -67,9 +66,8 @@ class TaskService:
         total_count = len(tasks)
         completed_count = sum(1 for t in tasks if t.is_completed)
         
-        # BUG 4: Divides completed_count by total_count without verifying total_count > 0.
-        # This raises ZeroDivisionError: division by zero if there are no tasks in the database.
-        completion_rate = completed_count / total_count if total_count > 0 else 0
+        
+        completion_rate = completed_count / total_count if total_count > 0 else 0 if total_count > 0 else 0
         
         return {
             "completed_count": completed_count,
