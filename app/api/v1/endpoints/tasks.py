@@ -41,8 +41,6 @@ def create_task(
 ) -> Any:
     logger.info("Handling POST request to create task...")
     
-    # BUG 3: Access metadata sub-key "category" using bracket notation.
-    # If the user sends a non-null metadata object but omits the "category" key, this will raise a KeyError.
     if task_in.metadata is not None:
         logger.info("Inspecting task metadata for categorization...")
         category = task_in.metadata.get("category", "default")  # Will raise KeyError if 'category' key is absent

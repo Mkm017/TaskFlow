@@ -19,8 +19,6 @@ class TaskService:
         logger.info(f"Fetching task with ID: {task_id}")
         task = self.repository.get_by_id(db, task_id)
         
-        # BUG 2: Accessing property of a None object if task is not found
-        # This will raise AttributeError: 'NoneType' object has no attribute 'title'
         if task:
             logger.info(f"Retrieved task details: title='{task.title}', priority='{task.priority}'")
         

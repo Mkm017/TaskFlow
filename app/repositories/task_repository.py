@@ -30,10 +30,8 @@ class TaskRepository:
             query = query.filter(Task.priority == priority)
 
         if sort_by == "due_date":
-            # BUG 1: Sort by non-existent column "due_datetime" instead of "due_date"
-            # This causes: sqlalchemy.exc.OperationalError: no such column: tasks.due_date
             logger.info("Listing tasks sorted by due_date (applying custom sorting)...")
-            query = query.order_by(text("tasks.due_date"))
+            query = query.order_by(text("tasks.due_datetime"))
         else:
             query = query.order_by(Task.created_at.desc())
             
