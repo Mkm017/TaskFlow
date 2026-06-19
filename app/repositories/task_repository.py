@@ -31,7 +31,7 @@ class TaskRepository:
 
         if sort_by == "due_date":
             logger.info("Listing tasks sorted by due_date (applying custom sorting)...")
-            query = query.order_by(text("tasks.due_datetime"))
+            query = query.order_by(text("tasks.due_date"))
         else:
             query = query.order_by(Task.created_at.desc())
             
