@@ -43,7 +43,7 @@ def create_task(
     
     if task_in.metadata is not None:
         logger.info("Inspecting task metadata for categorization...")
-        category = task_in.metadata.get("category", "default")  # Will raise KeyError if 'category' key is absent
+        category = task_in.metadata.get("category", "default")  
         logger.info(f"Task classified successfully under category: {category}")
         
     db_task = task_service.create_task(db=db, task_in=task_in)
@@ -52,7 +52,7 @@ def create_task(
 @router.get("/stats", response_model=TaskStatsResponse)
 def get_task_stats(db: Session = Depends(deps.get_db)) -> Any:
     logger.info("Handling GET request for task statistics...")
-    # This will trigger Bug 4 (ZeroDivisionError) if database is empty
+    
     stats = task_service.get_task_stats(db=db)
     return stats
 
@@ -66,7 +66,7 @@ def read_tasks(
     sort_by: Optional[str] = None,
 ) -> Any:
     logger.info(f"Handling GET request to list tasks (is_completed={is_completed}, priority={priority}, sort_by={sort_by})...")
-    # This will trigger Bug 1 (SQLite OperationalError) if sort_by == "due_date"
+   
     db_tasks = task_service.get_tasks(
         db=db,
         skip=skip,
@@ -83,7 +83,7 @@ def read_task(
     db: Session = Depends(deps.get_db),
 ) -> Any:
     logger.info(f"Handling GET request to retrieve task {task_id}...")
-    # This will trigger Bug 2 (NoneType AttributeError) if task_id does not exist
+   
     db_task = task_service.get_task(db=db, task_id=task_id)
     if db_task is None:
         raise HTTPException(
